@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>dindersioyun.com</title>
+
+<style>
+body{background:#0b6623;color:white;font-family:Arial;text-align:center;}
+#setup{margin-top:30px;}
+input{padding:8px;font-size:16px;}
+button{padding:10px 16px;margin:6px;font-size:16px;cursor:pointer;}
+#game{display:none;}
+
+#scoreboard{display:flex;justify-content:space-around;font-size:20px;margin-top:10px;}
+.penalties{font-size:18px;margin-top:4px;min-height:24px;}
+
+#field{
+  position:relative;width:700px;height:210px;margin:15px auto;
+  background:linear-gradient(#2e7d32,#1b5e20);
+  border:5px solid white;border-radius:10px;
+}
+
+#line-goal{position:absolute;top:20px;left:200px;width:300px;border-top:4px solid white;}
+#goal{position:absolute;top:20px;left:200px;width:300px;height:120px;border-top:6px solid white;border-left:6px solid white;border-right:6px solid white;}
+#net{
+  position:absolute;top:26px;left:206px;width:288px;height:110px;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,0.2),rgba(255,255,255,0.2) 8px,transparent 8px,transparent 16px);
+  transition:0.4s;
+}
+#net.goal{transform:translateX(8px) scale(1.05);}
+
+#keeper{
+  position:absolute;top:85px;left:330px;width:36px;height:55px;
+  background:linear-gradient(red,white);
+  border-radius:8px;transition:0.9s;
+}
+#keeper.dive-left{transform:translateX(-120px) rotate(-30deg);}
+#keeper.dive-right{transform:translateX(120px) rotate(30deg);}
+
+.head{position:absolute;top:-40px;left:-7px;width:50px;height:50px;background:#f5cfa0;border-radius:50%;}
+.hair{position:absolute;top:0;left:4px;width:42px;height:18px;background:#5d4037;border-radius:20px 20px 10px 10px;}
+.eye{position:absolute;top:20px;width:6px;height:6px;background:black;border-radius:50%;}
+.eye.left{left:14px;}
+.eye.right{right:14px;}
+.mouth{position:absolute;bottom:10px;left:17px;width:16px;height:8px;border-bottom:3px solid black;border-radius:0 0 20px 20px;}
+.mouth.sad{border-bottom:none;border-top:3px solid black;border-radius:20px 20px 0 0;}
+
+.arm{position:absolute;top:14px;width:45px;height:10px;background:red;}
+.arm.left{left:-40px;}
+.arm.right{left:31px;}
+.leg{position:absolute;bottom:-30px;width:12px;height:30px;background:white;}
+.leg.left{left:4px;}
+.leg.right{right:4px;}
+
+#ball{
+  position:absolute;
+  bottom:-27px;
+  left:323px;
+  font-size:32px;
+  transition:0.9s;
+}
+
+#question{font-size:20px;margin:10px;}
+</style>
+</head>
+
+<body>
+
+<div id="setup">
+<h1>⚽ Takım İsimlerini Girin</h1>
+<input id="t1" placeholder="1. Takım">
+<input id="t2" placeholder="2. Takım"><br><br>
+<button onclick="start()">Oyunu Başlat</button>
+</div>
+
+<div id="game">
+<h1>⚽ Penaltı Oyunu</h1>
+
+<div id="scoreboard">
+<div>🔴 <span id="n1"></span>: <span id="s1">0</span><div id="p1" class="penalties"></div></div>
+<div>🔵 <span id="n2"></span>: <span id="s2">0</span><div id="p2" class="penalties"></div></div>
+</div>
+
+<h2 id="turn"></h2>
+
+<div id="field">
+<div id="line-goal"></div>
+<div id="goal"></div>
+<div id="net"></div>
+
+<div id="keeper">
+<div class="head">
+<div class="hair"></div>
+<div class="eye left"></div>
+<div class="eye right"></div>
+<div id="mouth" class="mouth"></div>
+</div>
+<div class="arm left"></div>
+<div class="arm right"></div>
+<div class="leg left"></div>
+<div class="leg right"></div>
+</div>
+
+<div id="ball">⚽</div>
+</div>
+
+<div id="question"></div>
+<div id="answers"></div>
+</div>
+
+<script>
+const questions=[
+ {q:"Soru 1",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 2",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 3",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 4",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 5",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 6",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 7",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 8",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 9",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 10",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 11",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 12",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 13",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 14",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 15",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 16",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 17",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 18",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 19",a:["d","y1","y2","y3"],c:0},
+ {q:"Soru 20",a:["d","y1","y2","y3"],c:0}
+];
+
+let selected=[],i=0,team=0,score=[0,0],names=[];
+
+function shuffle(a){
+ return a.map(x=>({x,r:Math.random()})).sort((a,b)=>a.r-b.r).map(e=>e.x);
+}
+
+function start(){
+ names=[t1.value||"Takım 1",t2.value||"Takım 2"];
+ n1.innerText=names[0]; n2.innerText=names[1];
+ selected=shuffle([...questions]).slice(0,10);
+ setup.style.display="none";
+ game.style.display="block";
+ loadQ();
+}
+
+function loadQ(){
+ turn.innerText=names[team]+" penaltı atıyor";
+ const q=selected[i];
+ question.innerText=q.q;
+ answers.innerHTML="";
+ shuffle(q.a.map((x,j)=>({x,j}))).forEach(o=>{
+  const b=document.createElement("button");
+  b.innerText=o.x;
+  b.onclick=()=>shoot(o.j);
+  answers.appendChild(b);
+ });
+}
+
+function shoot(c){
+ const dive=Math.random()<0.5?"dive-left":"dive-right";
+ keeper.className=dive;
+ net.className="";
+ mouth.className="mouth";
+
+ let success=false;
+
+ if(c===selected[i].c){
+  ball.style.top="95px";
+  ball.style.left=dive==="dive-left"?"390px":"280px";
+  net.classList.add("goal");
+  mouth.classList.add("sad");
+  score[team]++;
+  success=true;
+ }else{
+  ball.style.top="95px";
+  ball.style.left=dive==="dive-left"?"280px":"390px";
+ }
+
+ document.getElementById("p"+(team+1)).innerHTML+=success?"✔️":"❌";
+ s1.innerText=score[0];
+ s2.innerText=score[1];
+
+ setTimeout(()=>{
+  ball.style.top="";
+  ball.style.left="323px";
+  keeper.className="";
+  net.className="";
+  team=1-team;
+  i++;
+  if(i<selected.length) loadQ();
+  else document.body.innerHTML=`
+   <h1>🏁 Oyun Bitti</h1>
+   <h2>${score[0]==score[1]?"🤝 MAÇ BERABERE":"🏆 Kazanan: "+names[score[1]>score[0]?1:0]}</h2>
+   <p>${names[0]} ${score[0]} - ${score[1]} ${names[1]}</p>
+   <a href="index.html">TEKRAR BAŞLA</a>
+  `;
+ },1600);
+}
+</script>
+
+</body>
+</html>
